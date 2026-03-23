@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>OpenHouse - Siemens</title>
+
+<style>
+
+body{
+font-family: Arial, sans-serif;
+margin:0;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+overflow:hidden;
+
+/* technischer Hintergrund */
+
+background:
+linear-gradient(rgba(0,153,153,0.05) 1px, transparent 1px),
+linear-gradient(90deg, rgba(0,153,153,0.05) 1px, transparent 1px);
+
+background-size:40px 40px;
+background-color:#eef7f7;
+}
+
+.background-shape{
+position:absolute;
+border-radius:50%;
+opacity:0.15;
+animation:float 20s infinite ease-in-out;
+}
+
+.shape1{width:300px;height:300px;background:#009999;top:-50px;left:-50px;}
+.shape2{width:250px;height:250px;background:#00b3b3;bottom:-80px;right:-60px;animation-delay:5s;}
+.shape3{width:180px;height:180px;background:#009999;top:60%;left:10%;animation-delay:10s;}
+
+@keyframes float{
+0%{transform:translateY(0px)}
+50%{transform:translateY(-40px)}
+100%{transform:translateY(0px)}
+}
+
+.container{
+position:relative;
+background:white;
+padding:40px;
+width:450px;
+border-radius:10px;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+z-index:2;
+}
+
+h1{color:#009999;text-align:center;margin-bottom:5px;}
+h2{text-align:center;color:#555;font-weight:normal;font-size:18px;margin-bottom:20px;}
+
+.event-info{
+text-align:center;
+margin-bottom:20px;
+color:#555;
+font-size:14px;
+}
+
+label{font-weight:bold;font-size:14px;}
+
+input, select{
+width:100%;
+padding:10px;
+margin-top:5px;
+margin-bottom:15px;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+.timeslots{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:8px;
+margin-bottom:20px;
+}
+
+.timeslot{
+padding:8px;
+border:1px solid #009999;
+border-radius:5px;
+background:white;
+cursor:pointer;
+font-size:13px;
+text-align:center;
+}
+
+.timeslot:hover{background:#e6f7f7;}
+
+.selected{
+background:#009999;
+color:white;
+}
+
+button{
+background:#009999;
+color:white;
+border:none;
+padding:12px;
+width:100%;
+font-size:16px;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{background:#007a7a;}
+
+.map{
+margin-top:20px;
+border-radius:8px;
+overflow:hidden;
+}
+
+#thanks{
+display:none;
+margin-top:20px;
+text-align:center;
+color:#009999;
+font-weight:bold;
+font-size:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>OpenHouse</h1>
+<h2>Tag der offenen Tür bei Siemens</h2>
+
+<div class="event-info">
+Adresse:<br>
+Werner-von-Siemens-Str. 1<br>
+30880 Laatzen<br><br>
+Datum: 16.06.2026
+</div>
+
+<form id="form">
+
+<label>Name</label>
+<input type="text" placeholder="Max Mustermann">
+
+<label>Email</label>
+<input type="email" placeholder="max@email.de">
+
+<label>Uhrzeit auswählen</label>
+<div class="timeslots" id="timeslots"></div>
+
+<label>Anzahl Personen</label>
+<select id="personen" onchange="updatePersons()">
+
+<option value="1">Ich komme allein</option>
+<option value="2">2 Personen</option>
+<option value="3">3 Personen</option>
+<option value="4">4 Personen</option>
+<option value="5">5 Personen</option>
+
+</select>
+
+<div id="additionalPersons"></div>
+
+<button type="button" onclick="showThanks()">Anmeldung senden</button>
+
+</form>
+
+<div id="thanks">
+Vielen Dank für die Anmeldung!
+</div>
+
+<div class="map">
+<iframe
+width="100%"
+height="180"
+style="border:0"
+loading="lazy"
+allowfullscreen
+src="https://maps.google.com/maps?q=Werner-von-Siemens-Str.%201%2030880%20Laatzen&t=&z=13&ie=UTF8&iwloc=&output=embed">
+</iframe>
+</div>
+
+</div>
+
+<script>
+
+/* Timeslots */
+
+const container = document.getElementById("timeslots")
+
+let start = 14 * 60
+let end = 17 * 60 + 30
+
+for(let time = start; time <= end; time += 15){
+
+let h = Math.floor(time/60)
+let m = time % 60
+
+let label = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`
+
+let btn = document.createElement("div")
+btn.className="timeslot"
+btn.innerText=label
+
+btn.onclick = function(){
+
+document.querySelectorAll(".timeslot").forEach(t=>t.classList.remove("selected"))
+btn.classList.add("selected")
+
+}
+
+container.appendChild(btn)
+
+}
+
+/* zusätzliche Personenfelder */
+
+function updatePersons(){
+
+let count = document.getElementById("personen").value
+let container = document.getElementById("additionalPersons")
+
+container.innerHTML=""
+
+for(let i=2;i<=count;i++){
+
+let label = document.createElement("label")
+label.innerText="Name Begleitperson "+(i-1)
+
+let input = document.createElement("input")
+input.placeholder="Name"
+
+container.appendChild(label)
+container.appendChild(input)
+
+}
+
+}
+
+/* Anmeldung */
+
+function showThanks(){
+
+document.getElementById("form").style.display="none"
+document.getElementById("thanks").style.display="block"
+
+}
+
+</script>
+
+</body>
+</html>
